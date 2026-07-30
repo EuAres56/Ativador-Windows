@@ -1,8 +1,8 @@
 # ⚡ Zero 1 - Ativador do Sistema
 
-Uma interface gráfica simples, leve, portátil e autossuficiente para ativação rápida do **Windows** e do **Microsoft Office**.
+Uma interface gráfica simples, leve, portátil e autossuficiente para ativação rápida e permanente do **Windows** e do **Microsoft Office**.
 
-O projeto foi projetado especificamente para técnicos de manutenção e desenvolvedores que buscam uma solução de 1-clique sem dependências de arquivos externos e sem alertas de falso-positivo em antivírus.
+O projeto foi desenvolvido para oferecer uma solução visual limpa e automatizada de 1-clique, utilizando os métodos mais seguros e modernos mantidos pela comunidade de código aberto.
 
 ---
 
@@ -15,32 +15,59 @@ O projeto foi projetado especificamente para técnicos de manutenção e desenvo
 ## ✨ Recursos
 
 - **Portátil e Único:** Arquivo único `.exe`, sem necessidade de instalação.
-- **Detecção Automática:** Identifica a versão exata do Windows e do Office instalado.
-- **Execução Silenciosa:** Não abre janelas de terminal ou prompt de comando (CMD) durante o processo.
-- **Elevação Automática (UAC):** Inicia solicitando permissão de Administrador automaticamente.
-- **Proteção contra Múltiplas Instâncias:** Impede a abertura de mais de uma janela do aplicativo ao mesmo tempo.
-- **Seguro e Sem Falsos Positivos:** Baseado em chamadas nativas do sistema e scripts de código aberto respeitados na comunidade.
-- **Limpeza Automática:** Apaga quaisquer arquivos temporários ao encerrar.
+- **Detecção Automática:** Identifica a edição exata do Windows e a versão do Office instalada.
+- **Execução Silenciosa:** Oculta janelas de terminal ou prompt de comando (CMD) durante o processo.
+- **Elevação Automática (UAC):** Solicita privilégios de Administrador automaticamente ao iniciar.
+- **Instância Única:** Impede a abertura duplicada do aplicativo na memória RAM.
+- **Sem Modificações Maliciosas:** Não instala serviços em segundo plano, mineradores ou arquivos ocultos.
+- **Limpeza Automática:** Remove quaisquer arquivos temporários ao encerrar.
 
 ---
 
-## 🚀 Como Usar (Para Usuários)
+## 🛡️ Entendendo a Segurança (Para Tranquilizar o Usuário)
+
+Como o aplicativo interage com o sistema de licenciamento da Microsoft, **os antivírus rotulam qualquer ativador como um "falso-positivo"** (geralmente sob as categorias *HackTool* ou *AutoKMS*).
+
+Este projeto utiliza **exclusivamente os métodos oficiais e abertos do repositório Massgrave (MAS)**, que são auditados publicamente por milhares de desenvolvedores no GitHub:
+
+1. **Ativação do Windows (Método HWID):** Não instala programas "piratas" ou servidores locais no seu computador. Ele gera uma **Licença Digital Permanente** diretamente nos servidores de ativação da Microsoft. Se você formatar o PC amanhã, o Windows continuará ativado automaticamente.
+2. **Ativação do Office (Método Ohook):** Não utiliza programas em segundo plano consumindo memória RAM ou bateria. Trata-se de uma injeção limpa de DLL que faz a suíte do Office reconhecer a licença como perpétua de forma transparente.
+
+---
+
+## 🚀 Como Usar (Passo a Passo)
+
+### 1️⃣ Desative Temporariamente o Antivírus
+
+Para que o Windows não bloqueie ou apague o executável antes ou durante o uso, desative a proteção em tempo real:
+
+#### No Windows Defender:
+1. Abra o Menu Iniciar e pesquise por **Segurança do Windows**.
+2. Clique em **Proteção contra vírus e ameaças**.
+3. Em *Configurações de proteção contra vírus e ameaças*, clique em **Gerenciar configurações**.
+4. Desative a opção **Proteção em tempo real**.
+
+> 💡 **Nota para Antivírus de Terceiros:** Se você utiliza antivírus como *Avast, AVG, Kaspersky, Norton, Bitdefender ou McAfee*, abra o painel do seu antivírus e pause a proteção/módulo de arquivos por 10 minutos antes de realizar o download.
+
+---
+
+### 2️⃣ Execução e Ativação
 
 1. Acesse a aba **[Releases](https://github.com/EuAres56/Ativador-Windows/releases)** deste repositório.
 2. Baixe o executável `Zero1-Ativador.exe`.
-3. Abra o arquivo com **dois cliques** (o aplicativo solicitará a permissão de Administrador automaticamente).
-4. Clique em **Ativar Agora** e aguarde a finalização do processo.
-5. Clique em **Finalizar** para fechar a aplicação.
+3. Execute o arquivo com **dois cliques** (clique em "Sim" na janela de permissão do Administrador).
+4. Clique no botão **Ativar Agora** e aguarde alguns segundos.
+5. Quando a mensagem de sucesso aparecer, clique em **Finalizar**.
+6. **Pronto!** Você já pode reativar a proteção do seu antivírus.
 
 ---
 
 ## 🛠️ Documentação Técnica e Arquitetura (Para DEVs)
 
-Esta seção detalha o funcionamento interno da aplicação, as escolhas de engenharia de software e como o código lida com o sistema operacional Windows.
+Esta seção detalha a arquitetura interna do sistema, as decisões de engenharia e a explicação técnica detalhada sobre como os métodos HWID e Ohook operam no SO.
 
 ```mermaid
 flowchart TD
-    %% Estilização do Diagrama
     classDef startEnd fill:#2d3748,stroke:#4a5568,stroke-width:2px,color:#fff;
     classDef process fill:#1e293b,stroke:#007acc,stroke-width:2px,color:#fff;
     classDef decision fill:#334155,stroke:#f59e0b,stroke-width:2px,color:#fff;
@@ -49,7 +76,7 @@ flowchart TD
 
     A([🚀 Início do Executável .exe]):::startEnd --> B{1. Checagem de Mutex<br/>kernel32.dll}:::decision
 
-    B -- Já existe uma janela aberta --> C([🛑 Encerra silenciosamente - exit 0]):::error
+    B -- Instância já aberta --> C([🛑 Encerra silenciosamente - exit 0]):::error
     B -- Instância Única --> D[2. Extrai recursos para %TEMP%<br/>_MEIPASS]:::process
 
     D --> E[📄 MAS_AIO.cmd]:::process
@@ -75,47 +102,3 @@ flowchart TD
     P --> R[Substitui Botão Ativar por Finalizar]:::process
     Q --> R
     R --> S([🏁 Usuário clica em Finalizar e encerra app]):::startEnd
-```
-
----
-
-### 🏛️ Arquitetura e Decisões de Tecnologias
-
-#### 1. Linguagem e GUI: Python 3 com Tkinter (`app.py`)
-
-- **Por que Tkinter?** Para atingir o menor tamanho possível em disco (~10 MB compilado) e carregamento instantâneo. Bibliotecas externas como `CustomTkinter`, `PyQt` ou `PySide` arrastam dezenas de megabytes em dependências de renderização, fontes e imagens. O `Tkinter` utiliza a engine `Tcl/Tk` já presente no runtime do Python, sendo estilizado manualmente com temas escuros (`#1e1e1e`, `#252526`) e componentes `ttk` nativos.
-
-#### 2. Empacotamento: PyInstaller (`app.spec`)
-
-- **Single File (`--onefile`):** Compacta o código Python, os binários e os recursos estáticos (`MAS_AIO.cmd` e `logo.ico`) em um único arquivo executável estático.
-- **Sem Console (`--noconsole` / `console=False`):** Desativa a criação da janela de terminal (`cmd.exe`) padrão ao abrir executáveis Python no Windows.
-- **Elevação de Privilégios (`uac_admin=True`):** Injeta o manifesto UAC no binário para que o Windows solicite permissões de Administrador imediatamente ao abrir.
-- **Compactação UPX (`upx=True`):** Utiliza o algoritmo UPX para reduzir o tamanho dos binários compilados em até 50%.
-
----
-
-### ⚙️ Engenharia de Funcionamento Passo a Passo
-
-```text
- [Início do Executável]
-         │
-         ├──► 1. Verificação de Mutex Windows (Instância Única)
-         │        ├── Se existir outro processo rodando ──► [Encerra com exit(0)]
-         │        └── Se for o único ──► Continua
-         │
-         ├──► 2. Extração para %TEMP% (_MEIPASS)
-         │        ├── MAS_AIO.cmd
-         │        └── logo.ico
-         │
-         ├──► 3. Leitura do Registro do Windows (winreg)
-         │        ├── Obtém Nome do SO (HKLM\...\CurrentVersion)
-         │        └── Detecta Instalação do Office (ClickToRun ou InstallRoot)
-         │
-         ├──► 4. Renderização da GUI (Tkinter + Event Loop)
-         │
-         └──► 5. Clique em "Ativar Agora"
-                  └── Thread de Background (threading.Thread)
-                       └── subprocess.run() roda 'MAS_AIO.cmd /Z-Windows /Ohook'
-                            ├── Oculta janela (STARTF_USESHOWWINDOW + CREATE_NO_WINDOW)
-                            └── Retorna sucesso (0) / falha para a Thread Principal
-```
